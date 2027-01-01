@@ -1,6 +1,7 @@
 ---
 title: "Dynamic Modeling of P(VDF-TrFE-CTFE)-based Soft Actuators via Echo State Networks"
 collection: publications
+mark: esn
 category: conferences
 permalink: /publication/2022-soft-actuators-echo-state/
 excerpt: 'Echo state networks for dynamic modeling of electroactive polymer soft actuators.'

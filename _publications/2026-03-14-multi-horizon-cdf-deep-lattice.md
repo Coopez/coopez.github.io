@@ -1,6 +1,7 @@
 ---
 title: "Multi-Horizon Time Series Forecasting of Non-Parametric CDFs with Deep Lattice Networks"
 collection: publications
+mark: cdf
 category: conferences
 permalink: /publication/2026-multi-horizon-cdf-deep-lattice/
 excerpt: 'Forecasting full non-parametric predictive CDFs across multiple horizons using monotonic deep lattice networks.'

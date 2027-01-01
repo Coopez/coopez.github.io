@@ -111,4 +111,10 @@
 </script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
 
+<!-- Squared paper, page turn, figures. The first script must not be deferred. -->
+<link rel="stylesheet" href="{{ base_path }}/assets/css/paper.css">
+<link rel="expect" href="#page-footer" blocking="render">
+<script src="{{ base_path }}/assets/js/paper.js"></script>
+<script defer src="{{ base_path }}/assets/js/figures.js"></script>
+
 <!-- end custom head snippets -->

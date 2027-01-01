@@ -1,0 +1,8 @@
+<figure class="fig" id="monotone-networks">
+<div class="nets">
+<div data-net="free"><h3>Unconstrained weights</h3><p class="eq"><i>f</i>(<i>x</i>) = <i>c</i> + Σ <i>a<sub>i</sub></i> tanh(<i>w<sub>i</sub>x</i> + <i>b<sub>i</sub></i>)</p><svg role="img" aria-label="Fit of the unconstrained network"></svg><dl><div><dt>Decreasing on</dt><dd data-out="down"></dd></div><div><dt>RMSE, training points</dt><dd data-out="train"></dd></div><div><dt>RMSE, true function</dt><dd data-out="true"></dd></div></dl></div>
+<div data-net="mono"><h3>Positive weights</h3><p class="eq"><i>a<sub>i</sub></i> = softplus(<i>α<sub>i</sub></i>), <i>w<sub>i</sub></i> = softplus(<i>ω<sub>i</sub></i>)</p><svg role="img" aria-label="Fit of the monotonic network"></svg><dl><div><dt>Decreasing on</dt><dd data-out="down"></dd></div><div><dt>RMSE, training points</dt><dd data-out="train"></dd></div><div><dt>RMSE, true function</dt><dd data-out="true"></dd></div></dl></div>
+</div>
+<div class="buttons"><button type="button" class="btn" id="train">Train</button><button type="button" class="btn" id="resample">New sample</button><span>Step <span id="step">0</span> of 3000</span></div>
+<figcaption>Both networks have 40 hidden units and see the same 26 noisy points. The dashed line is the true function. Orange marks where the fit decreases. With <i>a<sub>i</sub></i>, <i>w<sub>i</sub></i> &gt; 0, every term of <i>f</i>′(<i>x</i>) = Σ <i>a<sub>i</sub>w<sub>i</sub></i> sech²(<i>w<sub>i</sub>x</i> + <i>b<sub>i</sub></i>) is positive, so <i>f</i> cannot decrease.</figcaption>
+</figure>

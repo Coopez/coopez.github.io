@@ -43,6 +43,7 @@ layout: default
         {% endif %}    
         </header>
       {% endunless %}
+      {% if page.mark %}<svg class="mark big" data-mark="{{ page.mark }}" viewBox="0 0 120 72" aria-hidden="true"></svg>{% endif %}
 
       <section class="page__content" itemprop="text">
         {{ content }}

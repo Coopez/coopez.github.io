@@ -1,5 +1,6 @@
 {% include base_path %}
-
+{% comment %}The sidebar is shown on the start page only.{% endcomment %}
+{% if page.url == '/' %}
 {% if page.author_profile or layout.author_profile or page.sidebar %}
   <div class="sidebar sticky">
   {% if page.author_profile or layout.author_profile %}{% include author-profile.html %}{% endif %}
@@ -22,4 +23,4 @@
     {% endif %}
   {% endif %}
   </div>
-{% endif %}
+{% endif %}{% endif %}

@@ -53,6 +53,19 @@ _layouts _includes _sass assets   theme internals — rarely touched
   facts. Leave an HTML comment `<!-- TODO: ... -->` (invisible on the page) and
   say so, rather than visible "TODO" text.
 
+## Squared paper, page turn, figures
+
+- `assets/css/paper.css` — grid, layout on the grid, page turn, figures. Plain CSS,
+  not Sass: the Sass version on GitHub Pages rejects `min()` and `round()`.
+  One square (`--u`) is one line of text. Line heights, margins and figure heights
+  must be whole multiples of `--u`, otherwise the text leaves the lines.
+- `assets/js/paper.js` — page turn between pages (View Transitions), theme change.
+  Loaded in `<head>` without `defer` on purpose.
+- `assets/js/figures.js` — figures. A publication shows a schematic through
+  `mark:` in its front matter (`soh`, `sky`, `cdf`, `auv`, `arctic`, `esn`; defined
+  in `MARKS`). Larger figures are includes in `_includes/figures/`.
+- The sidebar is rendered on the start page only (`_includes/sidebar.html`).
+
 ## Deliberately removed from upstream academicpages
 
 Portfolio collection, the `markdown_generator/` TSV import scripts (see the

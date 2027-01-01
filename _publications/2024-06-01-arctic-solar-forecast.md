@@ -1,6 +1,7 @@
 ---
 title: "Deep and Probabilistic Solar Irradiance Forecast at the Arctic Circle"
 collection: publications
+mark: arctic
 category: conferences
 permalink: /publication/2024-arctic-solar-forecast/
 excerpt: 'Probabilistic deep-learning forecasts of solar irradiance in the high-latitude Norwegian setting.'

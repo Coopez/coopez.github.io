@@ -10,7 +10,7 @@ author_profile: true
 {% if site.data.theses %}
 <ul>
 {% for t in site.data.theses %}
-  <li style="margin-bottom:.5em;">
+  <li>
     <strong>{{ t.student }}</strong>{% if t.year %} ({{ t.year }}){% endif %}.
     {% if t.url != blank %}<a href="{{ t.url }}">{{ t.title }}</a>{% else %}<em>{{ t.title }}</em>{% endif %}{% if t.institution %}, {{ t.institution }}{% endif %}.
   </li>

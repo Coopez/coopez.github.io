@@ -29,6 +29,8 @@ y = a_1* (a_2* \sigma(x + b_2)) + b_1$$
 
 Now, we want to introduce a monotonic dependency of the approximated function of a neural network to a specific part of the input. That is the premise of what simple PINNs from blog post 1 are trying to achieve. This is also called a partial monotonic dependence of the output of the neural network to a subset of the input.
 
+{% include figures/monotone-networks.html %}
+
 
 
 <!--

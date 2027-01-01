@@ -1,0 +1,133 @@
+/* Squared paper, page turn and figures. Plain CSS on purpose: the Sass version on GitHub Pages rejects min() and round().
+   Load after main.css. Behaviour: assets/js/paper.js (page turn) and assets/js/figures.js (figures). */
+
+/* ---------- page turn and theme change ---------- */
+.flap{display:none;position:fixed;inset:0;width:100%;height:100%;z-index:10;pointer-events:none;view-transition-name:flap}
+.paper .masthead__menu-item.selected:not(.masthead__menu-item--lg) a{font-weight:inherit;-webkit-text-stroke:.5px currentColor}   /* emphasis without a change in width */
+@media (prefers-reduced-motion:no-preference){
+@view-transition{navigation:auto}
+:root{--d:.9s;--move:cubic-bezier(.3,0,.1,1)}
+/* title bar and footer stay in place; the sheet lies between them */
+.paper .masthead{view-transition-name:masthead}
+.paper .sidebar{view-transition-name:sidebar}
+.paper .page__footer{view-transition-name:footer}
+html[data-vt="turn"] .flap{display:block}
+html[data-vt="theme"] :is(.masthead,.page__footer,.sidebar){view-transition-name:none}
+::view-transition{pointer-events:none}   /* links stay clickable while a page turns */
+::view-transition-group(*){animation-duration:var(--d);animation-timing-function:var(--move)}
+html[data-vt="turn"]::view-transition-old(root),html[data-vt="turn"]::view-transition-new(root),html[data-vt="turn"]::view-transition-new(flap){animation:none;opacity:1;mix-blend-mode:normal}
+html[data-vt="turn"]::view-transition-old(flap){display:none}
+html[data-vt="turn"][data-dir="fwd"]::view-transition-old(root){z-index:1}
+
+::view-transition-group(flap){z-index:10}::view-transition-group(sidebar){z-index:12}::view-transition-group(footer){z-index:15}::view-transition-group(masthead){z-index:20}
+
+/* title bar changes at once; the side panel leaves to the edge and returns from it */
+html[data-vt="turn"]::view-transition-old(masthead){display:none}
+html[data-vt="turn"]::view-transition-new(masthead){animation:none}
+@keyframes side{to{translate:var(--off)}}
+html[data-vt="turn"]::view-transition-old(sidebar):only-child{animation:side calc(var(--d)*.45) cubic-bezier(.5,0,.8,.6) both}
+html[data-vt="turn"]::view-transition-new(sidebar):only-child{animation:side calc(var(--d)*.5) calc(var(--d)*.5) cubic-bezier(.5,0,.8,.6) reverse both}
+
+/* theme: light closes into the sun icon, and opens from it */
+@keyframes iris{from{clip-path:circle(0 at var(--sx) var(--sy))}to{clip-path:circle(150vmax at var(--sx) var(--sy))}}
+html[data-vt="theme"]{--d:.55s!important}   /* independent of the page turn */
+html[data-vt="theme"]::view-transition-old(root),html[data-vt="theme"]::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html[data-vt="theme"]:not([data-theme="dark"])::view-transition-new(root){animation:iris var(--d) ease-in both}
+html[data-vt="theme"][data-theme="dark"]::view-transition-old(root){z-index:1;animation:iris var(--d) ease-in reverse both}
+}
+
+/* ===== Squared paper. One square = one line of text (--u). Every line height, margin and figure height is a whole
+   number of squares, and --base is the distance from the top of a row to the line that its text stands on. ===== */
+:root{--u:1.5rem;--k:.38;--base:calc(.75rem + var(--k)*1rem + 2px);--sheet-line:rgba(66,68,70,.15);--sheet-back:#f5f5f4;--off:0 -100%}
+html[data-theme="dark"]{--sheet-line:rgba(200,200,200,.11);--sheet-back:#525252}
+@media(min-width:1024px){:root{--off:-100% 0}}
+html{background-image:linear-gradient(var(--sheet-line) 1px,transparent 1px),linear-gradient(90deg,var(--sheet-line) 1px,transparent 1px);background-size:var(--u) var(--u);background-position:0 var(--base)}
+.paper{background:none;padding-top:0!important}   /* the menu script sets a padding inline */
+.paper .page__footer{z-index:15;animation:none}
+.paper .masthead{animation:none}
+.paper #main{max-width:none;margin:0;padding:calc(4*var(--u)) 0 calc(2*var(--u));background:none;animation:none}
+
+/* columns start on a vertical line */
+.paper :is(.page,.archive,.page__related){--col:min(34*var(--u),round(down,100% - 2*var(--u),var(--u)));float:none;width:var(--col);margin:0 0 0 round(down,(100% - var(--col))/2,var(--u));padding:0;background:none}
+.paper :is(.page,.archive) :is(p,li,figcaption,.fig,.page__title){max-width:calc(28*var(--u))}
+
+/* rows: larger and smaller type is shifted so that its baseline meets the same line */
+.paper :is(.page,.archive,.sidebar) :where(p,li,h1,h2,h3,dt,dd,figcaption,.controls label,.buttons>span){position:relative;top:calc(var(--k)*(1rem - 1em));margin:0 0 var(--u);padding:0;border:0;line-height:var(--u)}
+.paper :is(.page,.archive) :is(h1,h2,h3){margin:var(--u) 0 0}
+.paper :is(.page,.archive) h1{font-size:1.45rem}.paper :is(.page,.archive) h2{font-size:1.2rem}
+.paper :is(.page,.archive) .page__title{margin:0 0 var(--u);font-size:1.5rem}
+.paper :is(.page,.archive) .page__inner-wrap,.paper :is(.page,.archive) .page__content{margin:0;padding:0}
+.paper :is(.page,.archive) :is(sub,sup,.eq i){line-height:0}
+
+/* figures and pictures occupy whole squares */
+.paper .fig{margin:0 0 var(--u)}
+.paper .controls{gap:0 .8em;margin:0}.paper .controls input{height:var(--u)}.paper .controls label{margin:0}
+.paper .fig figcaption{margin:0;font:.8rem/var(--u) -apple-system,".SFNSText-Regular","San Francisco","Roboto","Segoe UI","Helvetica Neue","Lucida Grande",Arial,sans-serif}
+.paper .nets{gap:var(--u) calc(2*var(--u))}.paper .nets :is(h3,.eq,dl,dt,dd){margin:0}.paper .nets .eq{font:.9rem/var(--u) -apple-system,".SFNSText-Regular","San Francisco","Roboto","Segoe UI","Helvetica Neue","Lucida Grande",Arial,sans-serif}.paper .nets .eq i{font-family:Georgia,serif}
+.paper .nets dl div{border:0;padding:0}
+.paper .buttons{height:calc(2*var(--u));margin:0;flex-wrap:nowrap}.paper .buttons>span{margin:0;top:0;white-space:nowrap}
+.paper .pub{display:grid;grid-template-columns:calc(5*var(--u)) minmax(0,1fr);gap:0 var(--u);align-items:start;margin:0 0 var(--u)}
+.paper .pub :is(h2,p){margin:0;max-width:none}.paper .pub h2{font-size:.95rem}
+.paper .mark{position:relative;top:calc(var(--base) - var(--u)*2/3);width:calc(5*var(--u));height:calc(3*var(--u))}
+.paper .mark.big{top:calc(var(--base) - var(--u));width:min(100%,15*var(--u));height:auto;margin:0 0 var(--u)}
+.paper .card-grid{gap:var(--u);margin:0 0 var(--u)}
+.paper .card{border:0;background:var(--global-bg-color);box-shadow:0 0 0 1px rgba(128,128,128,.35)}
+.paper .card__img{height:calc(9*var(--u));aspect-ratio:auto;border:0}
+.paper .card__body{padding:0 .7rem var(--u)}.paper .card__body :is(p,h3){margin:0}
+.paper .card__title{font-size:.95rem}
+.paper .doc-preview.slide{width:auto;height:calc(15*var(--u));max-width:min(100%,28*var(--u));margin:0 0 var(--u);border:0;outline:1px solid rgba(128,128,128,.35);object-fit:cover}
+
+/* the sidebar is a separate panel on top of the paper, on the start page only */
+.paper .sidebar{z-index:12;float:none;opacity:1;max-width:none;width:auto;height:auto;position:relative;margin:calc(-4*var(--u)) 0 var(--u)!important;padding:calc(4*var(--u)) var(--u) var(--u)!important;background:var(--global-bg-color);box-shadow:0 1px 0 rgba(128,128,128,.35)}
+.paper .sidebar::after,.paper .sidebar::before{display:none}
+.paper .sidebar :is(p,li,h3){margin:0;line-height:var(--u)}
+.paper .sidebar li a{display:inline;margin:0;padding:0;line-height:inherit}.paper .sidebar .ic{display:inline;line-height:0;margin-right:.6em}.paper .sidebar li{height:var(--u)}.paper .sidebar .author__urls::before,.paper .sidebar .author__urls::after{display:none}
+.paper .sidebar .author__urls{margin:var(--u) 0 0}
+@media(max-width:1023px){
+  .paper .sidebar>div{display:grid;grid-template-columns:calc(2*var(--u)) minmax(0,1fr);column-gap:1rem;align-items:start}
+  .paper .sidebar div.author__avatar{display:block;width:auto;height:calc(2*var(--u))}.paper .sidebar .author__avatar img{display:block;width:calc(2*var(--u));height:calc(2*var(--u));padding:0;border:0}
+  .paper .sidebar .author__content{display:block;padding:0;width:auto}.paper .sidebar .author__urls-wrapper button{display:none}
+  .paper .sidebar .author__urls-wrapper{display:block;grid-column:1/-1}.paper .sidebar .author__urls{display:flex;flex-wrap:wrap;gap:0 1.2rem;position:static;padding:0;border:0;box-shadow:none;background:none}.paper .sidebar .author__desktop{display:none}
+}
+@media(min-width:1024px){
+  .paper .sidebar .author__urls{position:static;padding:0;border:0;box-shadow:none}.paper .sidebar .author__content{padding:var(--u) 0 0}
+  .paper .sidebar{position:fixed;inset:0 auto 0 0;width:calc(11*var(--u));height:100vh;margin:0!important;padding:calc(4*var(--u)) var(--u) 0!important;overflow-y:auto;box-shadow:1px 0 0 rgba(128,128,128,.35)}
+  .paper.home :is(.page,.archive){width:min(28*var(--u),round(down,100% - 14*var(--u),var(--u)));margin-left:calc(13*var(--u))}
+}
+@media(max-width:700px){
+  .paper .pub{grid-template-columns:calc(4*var(--u)) minmax(0,1fr)}.paper .pub .mark{width:calc(4*var(--u));height:calc(2.4*var(--u));top:0}
+  .paper .mark.big{width:calc(10*var(--u))}
+  .paper .card__img{height:calc(7*var(--u))}.paper .doc-preview.slide{height:calc(8*var(--u))}
+}
+
+/* ---------- other content that the site uses ---------- */
+.paper.home .page__title{display:none}   /* the start page has an empty title */
+.paper .page__related{clear:both}
+.paper mjx-container[display]{max-width:100%;overflow:auto hidden}
+.paper :is(.page,.archive) :is(ul,ol){margin:0 0 var(--u);padding:0 0 0 var(--u)}
+.paper :is(.page,.archive) li{margin:0}
+.paper :is(.page,.archive) li :is(ul,ol,h3,p){margin-bottom:0}
+.paper :is(.page,.archive) li h3{margin-top:0}
+.paper :is(.page,.archive) :is(h4,h5,h6){position:relative;top:calc(var(--k)*(1rem - 1em));margin:var(--u) 0 0;padding:0;border:0;line-height:var(--u)}
+.paper :is(p,li) code{line-height:0}
+.paper .page__content p>.btn{margin:0}
+.paper .page__content p>a>.doc-preview{margin:0}
+
+/* ---------- figures ---------- */
+:root{--fig-main:#2f7f93;--fig-accent:#d9631e;--fig-ink:#33383c;--fig-axis:#aab0b4;--fig-axis-strong:#7a8288;--fig-grid:#e9ebec;--fig-cloud:#c6cdd1}
+html[data-theme="dark"]{--fig-main:#4fc3dd;--fig-accent:#ff9a5c;--fig-ink:#f2f2f2;--fig-axis:#8b9195;--fig-axis-strong:#b4babd;--fig-grid:#5a5a5a;--fig-cloud:#8d9498}
+.fig{display:block;margin:1.4em 0 2em}
+.fig svg{display:block;width:100%;font:12px -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.fig svg text{fill:var(--global-text-color)}
+#forecast svg{touch-action:pan-y;cursor:crosshair}
+.controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);gap:.2em .8em;align-items:center;margin-top:.6em;font-size:.85rem}
+.controls label{margin:0;font-size:inherit;white-space:nowrap}.controls output{font-variant-numeric:tabular-nums;font-weight:700}
+.controls input{width:100%;height:32px;margin:0;padding:0;border:0;box-shadow:none;background:none;accent-color:var(--fig-main)}#valid{accent-color:var(--fig-accent)}
+.nets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6em;width:100%}
+.nets h3{margin:0;font-size:1rem}.nets .eq{margin:.2em 0 .6em;font:italic .9rem Georgia,serif;font-style:normal}
+.nets dl{margin:.4em 0 0;font-size:.82rem}.nets dl div{display:flex;justify-content:space-between;gap:1em;border-top:1px solid var(--fig-grid);padding:.2em 0}.nets dt,.nets dd{font-size:.82rem;margin:0;font-weight:400}.nets dd{font-size:.82rem;font-variant-numeric:tabular-nums;font-weight:700}
+.buttons{display:flex;flex-wrap:wrap;gap:.6em;align-items:center;margin-top:1em;font-size:.85rem;font-variant-numeric:tabular-nums}.buttons .btn{margin:0;min-width:7.5em}
+
+.mark{display:block;width:120px;height:72px;overflow:hidden}
+.mark.big path{vector-effect:non-scaling-stroke}
+@media(max-width:700px){.nets{grid-template-columns:minmax(0,1fr)}.controls{grid-template-columns:auto minmax(0,1fr)}}

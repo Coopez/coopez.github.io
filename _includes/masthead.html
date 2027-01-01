@@ -8,13 +8,16 @@
           <li class="masthead__menu-item masthead__menu-item--lg persist {% if page.url == '/' or page.url == '/index.html' %}selected{% endif %}">
             <a href="{{ base_path }}/">{{ site.title }}</a>
           </li>
+          {% comment %}An entry page (paper, talk, post) marks its section in the menu.{% endcomment %}
+          {% assign section = '' %}
+          {% if page.collection == 'posts' %}{% assign section = '/blog/' %}{% elsif page.collection %}{% assign section = page.collection | prepend: '/' | append: '/' %}{% endif %}
           {% for link in site.data.navigation.main %}
             {% if link.url contains 'http' %}
               {% assign domain = '' %}
             {% else %}
               {% assign domain = base_path %}
             {% endif %}
-            <li class="masthead__menu-item {% if page.url == link.url and link.url != '/' %}selected{% endif %}">
+            <li class="masthead__menu-item {% if link.url == page.url or link.url == section %}selected{% endif %}">
               <a href="{{ domain }}{{ link.url }}">{{ link.title }}</a>
             </li>
           {% endfor %}

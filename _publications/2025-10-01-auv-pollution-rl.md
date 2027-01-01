@@ -1,6 +1,7 @@
 ---
 title: "Reinforcement Learning for Pollution Detection in a Randomized, Sparse and Nonstationary Environment with an Autonomous Underwater Vehicle"
 collection: publications
+mark: auv
 category: preprints
 permalink: /publication/2025-auv-pollution-rl/
 excerpt: 'Reinforcement learning for pollution detection with an autonomous underwater vehicle in sparse, nonstationary environments.'

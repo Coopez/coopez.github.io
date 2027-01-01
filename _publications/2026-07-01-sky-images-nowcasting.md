@@ -1,6 +1,7 @@
 ---
 title: "Deep Learning Multihorizon Irradiance Nowcasting: A Comparative Evaluation of Three Methods for Leveraging Sky Images"
 collection: publications
+mark: sky
 category: manuscripts
 permalink: /publication/2026-sky-images-nowcasting/
 excerpt: 'A comparative evaluation of three deep-learning methods for leveraging sky images in multi-horizon solar irradiance nowcasting.'

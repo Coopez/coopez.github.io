@@ -1,6 +1,7 @@
 ---
 title: "Estimating Lithium-Ion Battery State-of-Health with Monotonic Lattice Networks"
 collection: publications
+mark: soh
 category: preprints
 permalink: /publication/2026-battery-soh-lattice/
 excerpt: 'Monotonic lattice networks for estimating lithium-ion battery state-of-health.'
