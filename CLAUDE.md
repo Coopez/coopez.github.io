@@ -59,7 +59,8 @@ _layouts _includes _sass assets   theme internals — rarely touched
   not Sass: the Sass version on GitHub Pages rejects `min()` and `round()`.
   One square (`--u`) is one line of text. Line heights, margins and figure heights
   must be whole multiples of `--u`, otherwise the text leaves the lines.
-- `assets/js/paper.js` — page turn between pages (View Transitions), theme change.
+- `assets/js/paper.js` — change of page (View Transitions) and theme. The page turns
+  within a section (list, entry, previous/next); between sections the content fades.
   Loaded in `<head>` without `defer` on purpose. The turn moves elements with
   `transform` only, so it stays smooth while the next page loads; `clip-path` or canvas
   drawing in its place makes it lag. MathJax is loaded only on pages with formulas.

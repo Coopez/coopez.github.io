@@ -3,17 +3,22 @@
 
 /* ---------- page turn and theme change ---------- */
 .flap{display:none;position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none}
+.paper .masthead__menu-item.selected,.paper .masthead__menu-item.selected a{pointer-events:auto;cursor:pointer}   /* a paper marks its section; the link must lead back to the list */
 .paper .masthead__menu-item a::after{content:attr(data-title);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:700}   /* room for the bold label, so that the menu does not shift */
 @media (prefers-reduced-motion:no-preference){
 @view-transition{navigation:auto}
 :root{--d:.9s}
-/* title bar and footer stay in place; the sheet lies between them. The names exist only during a turn: permanent names change how the text is drawn. */
-html:is([data-vt="leave"],[data-vt="turn"]) .masthead{view-transition-name:masthead}
-html:is([data-vt="leave"],[data-vt="turn"]) .sidebar{view-transition-name:sidebar}
-html:is([data-vt="leave"],[data-vt="turn"]) .page__footer{view-transition-name:footer}
+/* title bar and footer stay in place; the sheet lies between them. The names exist only during a change of page: permanent names change how the text is drawn. */
+html:is([data-vt="leave"],[data-vt="turn"],[data-vt="fade"]) .masthead{view-transition-name:masthead}
+html:is([data-vt="leave"],[data-vt="turn"],[data-vt="fade"]) .page__footer{view-transition-name:footer}
 html[data-vt="turn"] .flap{display:block;view-transition-name:flap}
 ::view-transition{pointer-events:none}   /* links stay clickable while a page turns */
 ::view-transition-group(*){animation-duration:var(--d)}
+/* between sections: the content fades, the title bar and footer stay */
+html[data-vt="fade"]{--d:.4s}
+html[data-vt="fade"]::view-transition-old(masthead),html[data-vt="fade"]::view-transition-old(footer){display:none}
+html[data-vt="fade"]::view-transition-new(masthead),html[data-vt="fade"]::view-transition-new(footer){animation:none}
+/* within a section: the page turns */
 html[data-vt="turn"]::view-transition-group(old-page),html[data-vt="turn"]::view-transition-group(new-page){animation:none}
 html[data-vt="turn"]::view-transition-old(*),html[data-vt="turn"]::view-transition-new(*){animation:none;opacity:1;mix-blend-mode:normal}
 html[data-vt="turn"]::view-transition-old(flap),html[data-vt="turn"]::view-transition-old(masthead),html[data-vt="turn"]::view-transition-old(footer){display:none}
@@ -29,12 +34,7 @@ html[data-dir="fwd"]::view-transition-image-pair(old-page),html[data-dir="back"]
 .flap .back b{top:var(--T);width:var(--W);height:calc(100vh - var(--T));overflow:hidden;background:linear-gradient(var(--sheet-line) var(--px),transparent var(--px)) 0 calc(var(--base) - var(--T))/var(--u) var(--u),linear-gradient(90deg,var(--sheet-line) var(--px),transparent var(--px)) 0 0/var(--u) var(--u),var(--sheet-back)}
 .flap .back u{top:var(--T);width:var(--W);height:calc(100vh - var(--T));box-shadow:0 0 26px 2px rgba(var(--dusk),.38)}
 .flap .back i{width:204px;height:var(--K);background:linear-gradient(90deg,rgba(var(--dusk),.3),rgba(var(--dusk),.13) 10%,rgba(255,255,255,var(--gleam)) 24%,rgba(255,255,255,calc(var(--gleam)*.35)) 36%,rgba(var(--dusk),.07) 60%,rgba(var(--dusk),0))}
-::view-transition-group(flap){z-index:10}::view-transition-group(sidebar){z-index:12}::view-transition-group(footer){z-index:15}::view-transition-group(masthead){z-index:20}
-
-/* the side panel leaves to the edge and returns from it */
-@keyframes side{to{translate:var(--off)}}
-html[data-vt="turn"]::view-transition-old(sidebar):only-child{animation:side calc(var(--d)*.45) cubic-bezier(.5,0,.8,.6) both}
-html[data-vt="turn"]::view-transition-new(sidebar):only-child{animation:side calc(var(--d)*.5) calc(var(--d)*.5) cubic-bezier(.5,0,.8,.6) reverse both}
+::view-transition-group(flap){z-index:10}::view-transition-group(footer){z-index:15}::view-transition-group(masthead){z-index:20}
 
 /* theme: light closes into the sun icon, and opens from it */
 @keyframes iris{from{clip-path:circle(0 at var(--sx) var(--sy))}to{clip-path:circle(150vmax at var(--sx) var(--sy))}}
@@ -46,9 +46,10 @@ html[data-vt="theme"][data-theme="dark"]::view-transition-old(root){z-index:1;an
 
 /* ===== Squared paper. One square = one line of text (--u). Every line height, margin and figure height is a whole
    number of squares, and --base is the distance from the top of a row to the line that its text stands on. ===== */
-:root{--u:1.5rem;--k:.38;--base:calc(.75rem + var(--k)*1rem + 2px);--px:1px;--sheet-line:rgba(66,68,70,.15);--sheet-back:#f5f5f4;--bar-line:#bfc3c5;--dusk:28,40,46;--gleam:.55;--off:0 -100%}
+:root{--u:1.5rem;--k:.38;--base:calc(.75rem + var(--k)*1rem + 2px);--px:1px;--sheet-line:rgba(66,68,70,.11);--sheet-back:#f5f5f4;--bar-line:#bfc3c5;--dusk:28,40,46;--gleam:.55}
+/* light mode: darker text than the theme, because it stands on a grid. Contrast on white: text 13.7, notes 5.3, links 6.1. */
+:root{--global-text-color:#2a2e31;--global-masthead-link-color:#2a2e31;--global-text-color-light:#666d72;--global-link-color:#1f6b7e;--global-link-color-visited:#1f6b7e}
 html[data-theme="dark"]{--sheet-line:rgba(200,200,200,.11);--sheet-back:#525252;--bar-line:#8f9497;--dusk:0,0,0;--gleam:.08}
-@media(min-width:1024px){:root{--off:-100% 0}}
 html{background-image:linear-gradient(var(--sheet-line) var(--px),transparent var(--px)),linear-gradient(90deg,var(--sheet-line) var(--px),transparent var(--px));background-size:var(--u) var(--u);background-position:0 var(--base)}
 .paper{background:none;padding-top:0!important}   /* the menu script sets a padding inline */
 .paper .page__footer{z-index:15;animation:none}

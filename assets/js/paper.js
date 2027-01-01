@@ -66,23 +66,40 @@ function turnPage(flap, { dir, ms, top }) {
   return () => all.forEach(x => x.cancel());
 }
 
-/* ---------- between pages: direction follows the order of the menu; a list comes before its entries ---------- */
+/* ---------- between pages ----------
+   Within a section (list, entries, previous and next entry) the page turns. Between sections the content fades. */
 const SECTIONS = ['/publication', '/talks/', '/teaching/', '/blog/', '/cv/'];
-function place(url) {
-  const p = new URL(url, location).pathname; if (p === '/') return 0;
-  const i = SECTIONS.findIndex(s => p.startsWith(s)); if (i < 0) return 9;
-  return i + 1 + (p.split('/').filter(Boolean).length > 1 ? .5 : 0);
+const path = url => new URL(url, location).pathname;
+const section = p => SECTIONS.findIndex(s => p.startsWith(s));
+const isEntry = p => p.split('/').filter(Boolean).length > 1;
+function kind(from, to) {
+  if (!from || !to) return 'fade';
+  const a = path(from), b = path(to);
+  return a !== b && section(a) >= 0 && section(a) === section(b) ? 'turn' : 'fade';
 }
-/* data-vt: 'leave' on the page that is left (names only), 'turn' on the next page (names and the turning sheet). The sheet must
+/* A list comes before its entries. Between two entries: back, if the page before is the "Next" one of this page. */
+function direction(from) {
+  const a = path(from), b = location.pathname;
+  if (isEntry(a) !== isEntry(b)) return isEntry(b) ? 'fwd' : 'back';
+  const next = document.querySelectorAll('.pagination--pager')[1];
+  return next && !next.classList.contains('disabled') && path(next.href) === a ? 'back' : 'fwd';
+}
+/* data-vt: 'fade' on both pages, or 'leave' on the page that is left and 'turn' on the next one. The turning sheet must
    not be shown on the page that is left: it would cover it until the next page is ready. */
 const label = (name, state) => { root.style.viewTransitionName = name; if (state) root.dataset.vt = state; else if (root.dataset.vt !== 'theme') delete root.dataset.vt; };
 let arrived; const turned = new Promise(done => { arrived = done; });
-addEventListener('pageswap', e => { if (!e.viewTransition) return; label('old-page', 'leave'); const end = () => label(''); e.viewTransition.finished.then(end, end); });
+addEventListener('pageswap', e => {
+  if (!e.viewTransition) return;
+  if (kind(location.href, e.activation?.entry?.url) === 'turn') label('old-page', 'leave'); else label('', 'fade');
+  const end = () => label(''); e.viewTransition.finished.then(end, end);
+});
 addEventListener('pagereveal', e => {
   if (!e.viewTransition) return arrived();
-  const from = self.navigation?.activation?.from?.url || document.referrer, dir = place(location.href) >= place(from || '/') ? 'fwd' : 'back';
-  let stop; label('new-page', 'turn'); root.dataset.dir = dir;
-  e.viewTransition.ready.then(() => { stop = turnPage(document.querySelector('.flap'), { dir, ms: TURN, top: document.querySelector('.masthead').getBoundingClientRect().bottom }); }).catch(() => {});
+  const from = self.navigation?.activation?.from?.url; let stop;
+  if (kind(from, location.href) === 'turn') {
+    const dir = direction(from); label('new-page', 'turn'); root.dataset.dir = dir;
+    e.viewTransition.ready.then(() => { stop = turnPage(document.querySelector('.flap'), { dir, ms: TURN, top: document.querySelector('.masthead').getBoundingClientRect().bottom }); }).catch(() => {});
+  } else label('', 'fade');
   const end = () => { stop?.(); label(''); arrived(); };
   e.viewTransition.finished.then(end, end);
 });
