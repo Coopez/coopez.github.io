@@ -228,20 +228,48 @@ function monotoneFigure(root) {
   return { play() { halt(); reset(); start(); }, stop: halt, stats: () => nets.map(stats) };
 }
 
+/* ---------- 4. Blog figure: random monotone functions ----------
+   Smoothed normal noise, softplus (positive increments), cumulative sum, scaled to [0, 1]. Same recipe as notebooks/monotonicity.py. */
+const INKS = ['var(--fig-main)', 'var(--fig-accent)', '#8a64b0', '#5b9a58', '#c29a2b'];
+function functionsFigure(root) {
+  const svg = root.querySelector('svg'), rough = root.querySelector('#roughness'), N = 240, WINDOW = 20;
+  const sample = seed => { const r = rng(900 + seed); return INKS.map(() => { const z = Array.from({ length: N }, () => gauss(r)); return z.map((_, i) => { let s = 0; for (let j = i - WINDOW / 2; j < i + WINDOW / 2; j++) s += z[j] || 0; return s / WINDOW; }); }); };
+  const curve = (noise, q) => { const y = [0]; for (let i = 1; i < N; i++) y.push(y[i - 1] + sp(noise[i] * q)); return y.map(v => v / y[N - 1]); };
+  let seed = 1, a = sample(seed), b = a, mix = 1, shown = 1, stop = () => {};
+  function draw() {
+    const W = svg.clientWidth; if (!W) return;
+    const { u, b: line } = paper.sheet(), cols = Math.floor(W / u + .01), nx = cols >= 23 ? 20 : 10, L = 2 * u, B = line + 10 * u, q = +rough.value;   // 20 or 10 squares wide, 10 high
+    const x = v => L + v * nx * u, y = v => B - v * 10 * u;
+    svg.setAttribute('viewBox', `0 0 ${W} ${12 * u}`); svg.style.height = 12 * u + 'px';
+    let s = `<path d="M${L} ${y(1)}V${B}H${x(1)}" ${AX}/><text x="${L - 6}" y="${y(1) + 4}" text-anchor="end">1</text><text x="${L - 6}" y="${y(.5) + 4}" text-anchor="end">0.5</text><text x="${L - 6}" y="${B + 4}" text-anchor="end">0</text>`;
+    for (const t of [0, .5, 1]) s += `<text x="${x(t)}" y="${B + u - 3}" text-anchor="middle">${t}</text>`;
+    s += `<text x="0" y="${y(1) - 8 + 4 - u / 3}">f(x)</text><text x="${x(1) + 10}" y="${B + 4}">x</text>`;
+    INKS.forEach((ink, i) => {                                       // a weighted mean of two increasing functions is increasing
+      const f = curve(a[i], q), g = mix < 1 ? curve(b[i], q) : f, pts = f.map((v, j) => [x(j / (N - 1)), y(mix < 1 ? v + (g[j] - v) * mix : v)]);
+      s += `<path d="${path(upto(pts, shown))}" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    });
+    svg.innerHTML = s;
+  }
+  rough.oninput = draw;
+  root.querySelector('#resample-functions').onclick = () => { stop(); if (mix < 1) a = b; shown = 1; b = sample(++seed); stop = tween(700, p => { mix = p; if (p === 1) a = b; draw(); }, easeInOut); };
+  new ResizeObserver(draw).observe(svg);
+  return { play() { stop(); stop = tween(1400, p => { shown = p; draw(); }, easeInOut); } };
+}
+
 /* ---------- start ---------- */
 const key = 'seen ' + location.pathname; let seen = false;         // drawings play on the first visit in a session
 try { seen = !!sessionStorage.getItem(key); sessionStorage.setItem(key, 1); } catch {}
-const wait = paper.turning ? paper.TURN * .6 : 0;
 const still = svg => { svg.innerHTML = MARKS[svg.dataset.mark](1, svg.dataset.clip ??= 'clip' + (++markId)); };
 document.querySelectorAll('.mark').forEach((svg, i) => {
   if (!MARKS[svg.dataset.mark]) return;
   const big = svg.classList.contains('big'), row = big ? svg : svg.closest('.pub');
-  seen || big ? still(svg) : playMark(svg, wait + 90 * i);
+  if (seen || big) still(svg); else paper.turned.then(() => playMark(svg, 90 * i));
   row.addEventListener(big ? 'click' : 'mouseenter', () => playMark(svg));
   if (!big) row.addEventListener('focusin', () => playMark(svg));
 });
-const forecast = document.getElementById('forecast');
-if (forecast) { const fig = forecastFigure(forecast); if (!seen && !reduced.matches) { fig.rewind(); setTimeout(fig.play, wait); } }
-const networks = document.getElementById('monotone-networks');
-if (networks) { const fig = monotoneFigure(networks); new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); fig.play(); } }, { threshold: .4 }).observe(networks); }
+const whenVisible = (el, fn) => new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); paper.turned.then(fn); } }, { threshold: .4 }).observe(el);
+const start = (id, make) => { const el = document.getElementById(id); return el && make(el); };
+const forecast = start('forecast', forecastFigure);
+if (forecast && !seen && !reduced.matches) { forecast.rewind(); paper.turned.then(forecast.play); }
+for (const [id, make] of [['monotone-networks', monotoneFigure], ['monotone-functions', functionsFigure]]) { const fig = start(id, make); if (fig) whenVisible(document.getElementById(id), fig.play); }
 }

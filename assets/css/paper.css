@@ -2,28 +2,36 @@
    Load after main.css. Behaviour: assets/js/paper.js (page turn) and assets/js/figures.js (figures). */
 
 /* ---------- page turn and theme change ---------- */
-.flap{display:none;position:fixed;inset:0;width:100%;height:100%;z-index:10;pointer-events:none;view-transition-name:flap}
-.paper .masthead__menu-item.selected:not(.masthead__menu-item--lg) a{font-weight:inherit;-webkit-text-stroke:.5px currentColor}   /* emphasis without a change in width */
+.flap{display:none;position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none}
+.paper .masthead__menu-item a::after{content:attr(data-title);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:700}   /* room for the bold label, so that the menu does not shift */
 @media (prefers-reduced-motion:no-preference){
 @view-transition{navigation:auto}
-:root{--d:.9s;--move:cubic-bezier(.3,0,.1,1)}
-/* title bar and footer stay in place; the sheet lies between them */
-.paper .masthead{view-transition-name:masthead}
-.paper .sidebar{view-transition-name:sidebar}
-.paper .page__footer{view-transition-name:footer}
-html[data-vt="turn"] .flap{display:block}
-html[data-vt="theme"] :is(.masthead,.page__footer,.sidebar){view-transition-name:none}
+:root{--d:.9s}
+/* title bar and footer stay in place; the sheet lies between them. The names exist only during a turn: permanent names change how the text is drawn. */
+html[data-vt="turn"] .masthead{view-transition-name:masthead}
+html[data-vt="turn"] .sidebar{view-transition-name:sidebar}
+html[data-vt="turn"] .page__footer{view-transition-name:footer}
+html[data-vt="turn"] .flap{display:block;view-transition-name:flap}
 ::view-transition{pointer-events:none}   /* links stay clickable while a page turns */
-::view-transition-group(*){animation-duration:var(--d);animation-timing-function:var(--move)}
-html[data-vt="turn"]::view-transition-old(root),html[data-vt="turn"]::view-transition-new(root),html[data-vt="turn"]::view-transition-new(flap){animation:none;opacity:1;mix-blend-mode:normal}
-html[data-vt="turn"]::view-transition-old(flap){display:none}
-html[data-vt="turn"][data-dir="fwd"]::view-transition-old(root){z-index:1}
-
+::view-transition-group(*){animation-duration:var(--d)}
+html[data-vt="turn"]::view-transition-group(old-page),html[data-vt="turn"]::view-transition-group(new-page){animation:none}
+html[data-vt="turn"]::view-transition-old(*),html[data-vt="turn"]::view-transition-new(*){animation:none;opacity:1;mix-blend-mode:normal}
+html[data-vt="turn"]::view-transition-old(flap),html[data-vt="turn"]::view-transition-old(masthead),html[data-vt="turn"]::view-transition-old(footer){display:none}
+/* the moving sheet: a container along the fold, with the picture of the page inside */
+html[data-dir="fwd"]::view-transition-group(old-page),html[data-dir="back"]::view-transition-group(new-page){z-index:5;width:var(--K)!important;height:var(--K)!important;overflow:clip;transform-origin:0 0}
+html[data-dir="fwd"]::view-transition-image-pair(old-page),html[data-dir="back"]::view-transition-image-pair(new-page){transform-origin:0 0;inset:0 auto auto 0;width:var(--W);height:100%}
+/* the turned part: shadow on the page below, the front of the sheet rising onto the roll, then its back with shading */
+.flap *{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.flap .cast{width:216px;height:var(--K);background:linear-gradient(90deg,rgba(var(--dusk),.3),rgba(var(--dusk),.24) 28%,rgba(var(--dusk),0))}
+.flap .rise{width:60px;height:var(--K);background:linear-gradient(90deg,transparent,rgba(var(--dusk),.2)),var(--global-bg-color)}
+.flap .turn{width:var(--K);height:var(--K);overflow:hidden}
+.flap .back{width:0;height:0}
+.flap .back b{top:var(--T);width:var(--W);height:calc(100vh - var(--T));overflow:hidden;background:linear-gradient(var(--sheet-line) var(--px),transparent var(--px)) 0 calc(var(--base) - var(--T))/var(--u) var(--u),linear-gradient(90deg,var(--sheet-line) var(--px),transparent var(--px)) 0 0/var(--u) var(--u),var(--sheet-back)}
+.flap .back u{top:var(--T);width:var(--W);height:calc(100vh - var(--T));box-shadow:0 0 26px 2px rgba(var(--dusk),.38)}
+.flap .back i{width:204px;height:var(--K);background:linear-gradient(90deg,rgba(var(--dusk),.3),rgba(var(--dusk),.13) 10%,rgba(255,255,255,var(--gleam)) 24%,rgba(255,255,255,calc(var(--gleam)*.35)) 36%,rgba(var(--dusk),.07) 60%,rgba(var(--dusk),0))}
 ::view-transition-group(flap){z-index:10}::view-transition-group(sidebar){z-index:12}::view-transition-group(footer){z-index:15}::view-transition-group(masthead){z-index:20}
 
-/* title bar changes at once; the side panel leaves to the edge and returns from it */
-html[data-vt="turn"]::view-transition-old(masthead){display:none}
-html[data-vt="turn"]::view-transition-new(masthead){animation:none}
+/* the side panel leaves to the edge and returns from it */
 @keyframes side{to{translate:var(--off)}}
 html[data-vt="turn"]::view-transition-old(sidebar):only-child{animation:side calc(var(--d)*.45) cubic-bezier(.5,0,.8,.6) both}
 html[data-vt="turn"]::view-transition-new(sidebar):only-child{animation:side calc(var(--d)*.5) calc(var(--d)*.5) cubic-bezier(.5,0,.8,.6) reverse both}
@@ -38,13 +46,13 @@ html[data-vt="theme"][data-theme="dark"]::view-transition-old(root){z-index:1;an
 
 /* ===== Squared paper. One square = one line of text (--u). Every line height, margin and figure height is a whole
    number of squares, and --base is the distance from the top of a row to the line that its text stands on. ===== */
-:root{--u:1.5rem;--k:.38;--base:calc(.75rem + var(--k)*1rem + 2px);--sheet-line:rgba(66,68,70,.15);--sheet-back:#f5f5f4;--off:0 -100%}
-html[data-theme="dark"]{--sheet-line:rgba(200,200,200,.11);--sheet-back:#525252}
+:root{--u:1.5rem;--k:.38;--base:calc(.75rem + var(--k)*1rem + 2px);--px:1px;--sheet-line:rgba(66,68,70,.15);--sheet-back:#f5f5f4;--bar-line:#bfc3c5;--dusk:28,40,46;--gleam:.55;--off:0 -100%}
+html[data-theme="dark"]{--sheet-line:rgba(200,200,200,.11);--sheet-back:#525252;--bar-line:#8f9497;--dusk:0,0,0;--gleam:.08}
 @media(min-width:1024px){:root{--off:-100% 0}}
-html{background-image:linear-gradient(var(--sheet-line) 1px,transparent 1px),linear-gradient(90deg,var(--sheet-line) 1px,transparent 1px);background-size:var(--u) var(--u);background-position:0 var(--base)}
+html{background-image:linear-gradient(var(--sheet-line) var(--px),transparent var(--px)),linear-gradient(90deg,var(--sheet-line) var(--px),transparent var(--px));background-size:var(--u) var(--u);background-position:0 var(--base)}
 .paper{background:none;padding-top:0!important}   /* the menu script sets a padding inline */
 .paper .page__footer{z-index:15;animation:none}
-.paper .masthead{animation:none}
+.paper .masthead{animation:none;border-bottom:1px solid var(--bar-line)}.paper .masthead::after{display:none}
 .paper #main{max-width:none;margin:0;padding:calc(4*var(--u)) 0 calc(2*var(--u));background:none;animation:none}
 
 /* columns start on a vertical line */
@@ -61,6 +69,7 @@ html{background-image:linear-gradient(var(--sheet-line) 1px,transparent 1px),lin
 
 /* figures and pictures occupy whole squares */
 .paper .fig{margin:0 0 var(--u)}
+.paper .controls.one{grid-template-columns:auto minmax(0,1fr) auto;height:calc(2*var(--u))}.paper .controls.one .btn{margin:0}
 .paper .controls{gap:0 .8em;margin:0}.paper .controls input{height:var(--u)}.paper .controls label{margin:0}
 .paper .fig figcaption{margin:0;font:.8rem/var(--u) -apple-system,".SFNSText-Regular","San Francisco","Roboto","Segoe UI","Helvetica Neue","Lucida Grande",Arial,sans-serif}
 .paper .nets{gap:var(--u) calc(2*var(--u))}.paper .nets :is(h3,.eq,dl,dt,dd){margin:0}.paper .nets .eq{font:.9rem/var(--u) -apple-system,".SFNSText-Regular","San Francisco","Roboto","Segoe UI","Helvetica Neue","Lucida Grande",Arial,sans-serif}.paper .nets .eq i{font-family:Georgia,serif}

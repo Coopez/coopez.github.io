@@ -2,14 +2,13 @@
 title: "Monotonic Neural Networks 1"
 date: 2026-07-24
 excerpt: "What was Monotonicity again?"
-marimo: true
 thumbnail: /images/posts/monotonicity.png
 ---
 
 {% comment %}
 Niklas: paste your blog text into this file. Move the include line below to
-wherever you want the interactive plot to appear in your text. To regenerate the
-plot after editing notebooks/monotonicity.py, run:  pixi run build-notebooks
+wherever you want the interactive plot to appear in your text. The plot is
+functionsFigure in assets/js/figures.js.
 {% endcomment %}
 *Authors note: The following is intended as a start of a series of blog posts on Monotone Neural Networks. I want to try to keep each item or chapter in the series short, to give myself small delivery goals that can be reached quickly and somewhat consistently. I do not have an overall progression for this in mind just yet and I am pretty sure that I also have much more to learn about it too.*  
 *The danger with this approach is that it may be that the order will turn out weird in the end. At the same time, I do not want to confuse prospective readers by changing ordering of the posts, or editing posts before all are written. So, I think the best solution is that the posts will be ordered by number, and if there are newer posts that somehow fit between already existing ones, I will label them as fractions between existing numbers: I.e. 1, 2, 1.5*
@@ -31,6 +30,6 @@ That is, moving to a larger input never decreases the output. Replacing the seco
 
 Below are examples of weakly increasing monotone functions:
 
-{% include notebooks/monotonicity.html %}
+{% include figures/monotone-functions.html %}
 
 We can see that those functions can still have a lot of different shapes!
