@@ -67,6 +67,8 @@ _layouts _includes _sass assets   theme internals — rarely touched
 - `assets/js/figures.js` — figures. A publication shows a schematic through
   `mark:` in its front matter (`soh`, `sky`, `cdf`, `auv`, `arctic`, `esn`; defined
   in `MARKS`). Larger figures are includes in `_includes/figures/`.
+- Previous/next (`_includes/post_pagination.html`) stands above the title and at the end.
+  Papers and talks follow the order of their list, posts follow their date.
 - The sidebar is rendered on the start page only (`_includes/sidebar.html`).
 
 ## Deliberately removed from upstream academicpages

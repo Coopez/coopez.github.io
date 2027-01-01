@@ -81,8 +81,8 @@ function kind(from, to) {
 function direction(from) {
   const a = path(from), b = location.pathname;
   if (isEntry(a) !== isEntry(b)) return isEntry(b) ? 'fwd' : 'back';
-  const next = document.querySelectorAll('.pagination--pager')[1];
-  return next && !next.classList.contains('disabled') && path(next.href) === a ? 'back' : 'fwd';
+  const next = document.querySelector('a[rel="next"]');
+  return next && path(next.href) === a ? 'back' : 'fwd';
 }
 /* data-vt: 'fade' on both pages, or 'leave' on the page that is left and 'turn' on the next one. The turning sheet must
    not be shown on the page that is left: it would cover it until the next page is ready. */
@@ -119,7 +119,7 @@ function align(box) {
   }
 }
 function watchBlocks() {
-  document.querySelectorAll('.page__content, .archive').forEach(box => {
+  document.querySelectorAll('.page__content, .page__inner-wrap, .archive').forEach(box => {
     let due = 0; const plan = () => { due ||= requestAnimationFrame(() => { due = 0; for (const el of box.children) el.style.marginBottom = ''; align(box); }); };
     const sizes = new ResizeObserver(plan), watch = () => { for (const el of box.children) sizes.observe(el); plan(); };
     new MutationObserver(watch).observe(box, { childList: true }); watch();

@@ -1,16 +1,17 @@
-{% include base_path %}
-
-{% if page.previous or page.next %}
-  <nav class="pagination">
-    {% if page.previous %}
-      <a href="{{ base_path }}{{ page.previous.url }}" class="pagination--pager" title="{{ page.previous.title | markdownify | strip_html }}">{{ site.data.ui-text[site.locale].pagination_previous | default: "Previous" }}</a>
-    {% else %}
-      <a href="#" class="pagination--pager disabled">{{ site.data.ui-text[site.locale].pagination_previous | default: "Previous" }}</a>
-    {% endif %}
-    {% if page.next %}
-      <a href="{{ base_path }}{{ page.next.url }}" class="pagination--pager" title="{{ page.next.title | markdownify | strip_html }}">{{ site.data.ui-text[site.locale].pagination_next | default: "Next" }}</a>
-    {% else %}
-      <a href="#" class="pagination--pager disabled">{{ site.data.ui-text[site.locale].pagination_next | default: "Next" }}</a>
-    {% endif %}
-  </nav>
+{% comment %}
+Leaf through the entries of a section. Papers, talks and teaching follow the order of their list (newest first);
+blog posts follow their date, so that the parts of a series are in order. paper.js reads rel="next".
+{% endcomment %}
+{% if page.collection %}
+{% assign leaves = site[page.collection] | reverse %}
+{% assign here = 0 %}
+{% for leaf in leaves %}{% if leaf.url == page.url %}{% assign here = forloop.index %}{% endif %}{% endfor %}
+{% if here > 0 and leaves.size > 1 %}
+{% assign before = here | minus: 2 %}
+<nav class="leaves" aria-label="Previous and next entry">
+  {% if before >= 0 %}<a class="leaves__prev" rel="prev" href="{{ base_path }}{{ leaves[before].url }}" title="{{ leaves[before].title | escape }}">&larr; Previous</a>{% else %}<span class="leaves__prev">&larr; Previous</span>{% endif %}
+  <span class="leaves__number">{{ here }} / {{ leaves.size }}</span>
+  {% if here < leaves.size %}<a class="leaves__next" rel="next" href="{{ base_path }}{{ leaves[here].url }}" title="{{ leaves[here].title | escape }}">Next &rarr;</a>{% else %}<span class="leaves__next">Next &rarr;</span>{% endif %}
+</nav>
+{% endif %}
 {% endif %}

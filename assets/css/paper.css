@@ -124,6 +124,15 @@ html{background-image:linear-gradient(var(--sheet-line) var(--px),transparent va
 .paper .page__content p>.btn{margin:0}
 .paper .page__content p>a>.doc-preview{margin:0}
 
+/* ---------- previous and next: boxes drawn along the squares, above the title and at the end ---------- */
+.leaves{display:flex;clear:both;position:relative;top:calc(var(--base) - var(--u));height:calc(var(--u) + var(--px));margin:0 0 calc(var(--u) - var(--px));font-size:.85rem;line-height:var(--u)}
+.leaves>*{box-sizing:border-box;border:solid var(--fig-axis-strong);border-width:var(--px) 0 var(--px) var(--px);background:var(--global-bg-color);text-align:center;white-space:nowrap;color:var(--global-text-color-light)}
+.leaves__prev{width:calc(5*var(--u))}.leaves__number{width:calc(3*var(--u));font-variant-numeric:tabular-nums}.leaves>.leaves__next{width:calc(4*var(--u) + var(--px));border-right-width:var(--px)}
+.leaves>a{position:relative;color:var(--global-link-color);font-weight:600;text-decoration:none}
+.leaves>a::after{content:"";position:absolute;inset:-9px 0}   /* larger area for fingers */
+.leaves>a:hover,.leaves>a:focus-visible{background:color-mix(in srgb,var(--fig-main) 20%,var(--global-bg-color))}
+.leaves>span:not(.leaves__number){opacity:.55}
+
 /* ---------- figures ---------- */
 :root{--fig-main:#2f7f93;--fig-accent:#d9631e;--fig-ink:#33383c;--fig-axis:#aab0b4;--fig-axis-strong:#7a8288;--fig-grid:#e9ebec;--fig-cloud:#c6cdd1}
 html[data-theme="dark"]{--fig-main:#4fc3dd;--fig-accent:#ff9a5c;--fig-ink:#f2f2f2;--fig-axis:#8b9195;--fig-axis-strong:#b4babd;--fig-grid:#5a5a5a;--fig-cloud:#8d9498}
