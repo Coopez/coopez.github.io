@@ -116,5 +116,12 @@
 <link rel="expect" href="#page-footer" blocking="render">
 <script src="{{ base_path }}/assets/js/paper.js"></script>
 <script defer src="{{ base_path }}/assets/js/figures.js"></script>
+<!-- Load the next page in the background: the menu pages in advance, any page completely once the pointer rests on its link. -->
+<script type="speculationrules">
+{
+  "prefetch": [{ "where": { "selector_matches": ".masthead a" }, "eagerness": "immediate" }],
+  "prerender": [{ "where": { "and": [{ "href_matches": "/*" }, { "not": { "href_matches": "/files/*" } }, { "not": { "href_matches": "/*.xml" } }, { "not": { "selector_matches": "[target=_blank]" } }] }, "eagerness": "moderate" }]
+}
+</script>
 
 <!-- end custom head snippets -->

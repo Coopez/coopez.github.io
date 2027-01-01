@@ -6,8 +6,15 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const TURN = 900;                                                  // ms; also --d in paper.css
 
 /* ---------- theme: set before the first drawing, so that the next page does not appear in the wrong colours ---------- */
-let saved = null; try { saved = localStorage.getItem('theme'); } catch {}
-if (saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) root.dataset.theme = 'dark';
+function applyTheme() {
+  let saved = null; try { saved = localStorage.getItem('theme'); } catch {}
+  const dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+  if (dark) root.dataset.theme = 'dark'; else delete root.dataset.theme;
+  document.getElementById('theme-icon')?.classList.toggle('fa-moon', dark); document.getElementById('theme-icon')?.classList.toggle('fa-sun', !dark);
+}
+applyTheme();
+document.addEventListener('prerenderingchange', applyTheme);       // the theme may have changed since the page was prepared
+addEventListener('pageshow', e => { if (e.persisted) applyTheme(); });
 
 /* ---------- squared paper ----------
    u: side of a square, b: height of the writing line within a row, in px. Both are rounded to whole screen pixels,
@@ -66,27 +73,40 @@ function place(url) {
   const i = SECTIONS.findIndex(s => p.startsWith(s)); if (i < 0) return 9;
   return i + 1 + (p.split('/').filter(Boolean).length > 1 ? .5 : 0);
 }
-/* The names that the transition needs exist only while a page turns. */
-const label = name => { root.style.viewTransitionName = name; if (name) root.dataset.vt = 'turn'; else if (root.dataset.vt === 'turn') delete root.dataset.vt; };
+/* data-vt: 'leave' on the page that is left (names only), 'turn' on the next page (names and the turning sheet). The sheet must
+   not be shown on the page that is left: it would cover it until the next page is ready. */
+const label = (name, state) => { root.style.viewTransitionName = name; if (state) root.dataset.vt = state; else if (root.dataset.vt !== 'theme') delete root.dataset.vt; };
 let arrived; const turned = new Promise(done => { arrived = done; });
-addEventListener('pageswap', e => { if (!e.viewTransition) return; label('old-page'); const end = () => label(''); e.viewTransition.finished.then(end, end); });
+addEventListener('pageswap', e => { if (!e.viewTransition) return; label('old-page', 'leave'); const end = () => label(''); e.viewTransition.finished.then(end, end); });
 addEventListener('pagereveal', e => {
   if (!e.viewTransition) return arrived();
   const from = self.navigation?.activation?.from?.url || document.referrer, dir = place(location.href) >= place(from || '/') ? 'fwd' : 'back';
-  let stop; label('new-page'); root.dataset.dir = dir;
+  let stop; label('new-page', 'turn'); root.dataset.dir = dir;
   e.viewTransition.ready.then(() => { stop = turnPage(document.querySelector('.flap'), { dir, ms: TURN, top: document.querySelector('.masthead').getBoundingClientRect().bottom }); }).catch(() => {});
   const end = () => { stop?.(); label(''); arrived(); };
   e.viewTransition.finished.then(end, end);
 });
 if (!('onpagereveal' in self)) addEventListener('DOMContentLoaded', () => arrived());
 
-/* ---------- blocks of any height (formulas, code, notebooks, buttons) are filled up to a whole square ---------- */
-function snap() {
-  const fill = new ResizeObserver(list => list.forEach(({ target: el }) => {
-    const { u } = size, rest = el.getBoundingClientRect().height % u, gap = rest < .6 || u - rest < .6 ? 0 : u - rest;
-    el.style.marginBottom = gap ? u + gap + 'px' : '';
-  }));
-  document.querySelectorAll(':is(.page__content, .archive) > :not(h1,h2,h3,h4,h5,h6,script,style,.fig,.card-grid,.pub,.list__item)').forEach(el => fill.observe(el));
+/* ---------- blocks of any height (formulas, code, notebooks, buttons) ----------
+   The space below such a block is widened until the next block starts on a full row. Works on positions in the page, so it does
+   not matter what the block is or when it was inserted. GitHub Pages and the local build insert formulas differently. */
+function align(box) {
+  const { u } = size, top = el => el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(el).top) || 0);
+  const list = [...box.children].filter(el => el.offsetHeight && !/^(SCRIPT|STYLE)$/.test(el.tagName));
+  for (let i = 1; i < list.length; i++) {
+    const el = list[i - 1], rest = ((top(list[i]) % u) + u) % u;
+    if (rest < .1 || u - rest < .1) continue;
+    const gap = list[i].getBoundingClientRect().top - el.getBoundingClientRect().bottom + (parseFloat(getComputedStyle(el).top) || 0) - (parseFloat(getComputedStyle(list[i]).top) || 0);
+    el.style.marginBottom = gap + (rest < 1 ? -rest : u - rest) + 'px';
+  }
+}
+function watchBlocks() {
+  document.querySelectorAll('.page__content, .archive').forEach(box => {
+    let due = 0; const plan = () => { due ||= requestAnimationFrame(() => { due = 0; for (const el of box.children) el.style.marginBottom = ''; align(box); }); };
+    const sizes = new ResizeObserver(plan), watch = () => { for (const el of box.children) sizes.observe(el); plan(); };
+    new MutationObserver(watch).observe(box, { childList: true }); watch();
+  });
 }
 
 /* ---------- theme toggle: the site's own handler runs inside a transition ---------- */
@@ -100,14 +120,14 @@ function toggleInTransition(e) {
   const end = () => { if (root.dataset.vt === 'theme') delete root.dataset.vt; }; t.ready.catch(() => {}); t.finished.then(end, end);
 }
 
-/* ---------- MathJax (1 MB) is loaded only on pages with formulas, and after the turn ---------- */
+/* ---------- MathJax (1 MB) is loaded only on pages with formulas, and after the turn. A page prepared in the background loads it at once. ---------- */
 function loadMath() {
   const el = document.getElementById('main'), src = document.querySelector('meta[name="mathjax-src"]')?.content;
-  if (src && el && /\$[^$]+\$|\\\(|\\\[/.test(el.textContent)) turned.then(() => { const x = document.createElement('script'); x.src = src; x.async = true; document.head.append(x); });
+  if (src && el && /\$[^$]+\$|\\\(|\\\[/.test(el.textContent)) (document.prerendering ? Promise.resolve() : turned).then(() => { const x = document.createElement('script'); x.src = src; x.async = true; document.head.append(x); });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  measureSheet(); snap(); loadMath();
+  measureSheet(); watchBlocks(); loadMath();
   document.getElementById('theme-toggle')?.addEventListener('click', toggleInTransition, true);
 });
 addEventListener('resize', measureSheet);

@@ -8,9 +8,9 @@
 @view-transition{navigation:auto}
 :root{--d:.9s}
 /* title bar and footer stay in place; the sheet lies between them. The names exist only during a turn: permanent names change how the text is drawn. */
-html[data-vt="turn"] .masthead{view-transition-name:masthead}
-html[data-vt="turn"] .sidebar{view-transition-name:sidebar}
-html[data-vt="turn"] .page__footer{view-transition-name:footer}
+html:is([data-vt="leave"],[data-vt="turn"]) .masthead{view-transition-name:masthead}
+html:is([data-vt="leave"],[data-vt="turn"]) .sidebar{view-transition-name:sidebar}
+html:is([data-vt="leave"],[data-vt="turn"]) .page__footer{view-transition-name:footer}
 html[data-vt="turn"] .flap{display:block;view-transition-name:flap}
 ::view-transition{pointer-events:none}   /* links stay clickable while a page turns */
 ::view-transition-group(*){animation-duration:var(--d)}
@@ -110,6 +110,7 @@ html{background-image:linear-gradient(var(--sheet-line) var(--px),transparent va
 }
 
 /* ---------- other content that the site uses ---------- */
+.paper :is(.page,.archive) :is(b,i,strong,em,blockquote,p,span,figure,img,h1,h2,header,tr,td,.highlight){transition-property:color,background-color,border-color,box-shadow}   /* the theme animates all properties, also the spacing that paper.js sets */
 .paper.home .page__title{display:none}   /* the start page has an empty title */
 .paper .page__related{clear:both}
 .paper mjx-container[display]{max-width:100%;overflow:auto hidden}
